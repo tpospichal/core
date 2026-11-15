@@ -1367,6 +1367,8 @@ TYPED_CONFIG_CASES = [
                 "setpoint_shift_max": 6,
                 "temperature_step": 0.1,
             },
+            "heating_activity_threshold": 0.0,
+            "cooling_activity_threshold": 0.0,
             "ignore_auto_mode": False,
             "on_off_invert": False,
             "default_controller_mode": "heat",

@@ -435,6 +435,118 @@
         'type': 'knx_group_address',
       }),
       dict({
+        'default': None,
+        'name': 'ga_heating_active',
+        'optional': True,
+        'options': dict({
+          'passive': True,
+          'state': dict({
+            'required': False,
+          }),
+          'validDPTs': list([
+            dict({
+              'main': 1,
+              'sub': None,
+            }),
+          ]),
+          'write': False,
+        }),
+        'required': False,
+        'type': 'knx_group_address',
+      }),
+      dict({
+        'default': None,
+        'name': 'ga_heating_valve',
+        'optional': True,
+        'options': dict({
+          'passive': True,
+          'state': dict({
+            'required': False,
+          }),
+          'validDPTs': list([
+            dict({
+              'main': 5,
+              'sub': 1,
+            }),
+          ]),
+          'write': False,
+        }),
+        'required': False,
+        'type': 'knx_group_address',
+      }),
+      dict({
+        'default': 0.0,
+        'name': 'heating_activity_threshold',
+        'optional': True,
+        'required': False,
+        'selector': dict({
+          'number': dict({
+            'max': 99.9,
+            'min': 0.0,
+            'mode': 'slider',
+            'step': 0.1,
+            'unit_of_measurement': '%',
+          }),
+        }),
+        'type': 'ha_selector',
+      }),
+      dict({
+        'default': None,
+        'name': 'ga_cooling_active',
+        'optional': True,
+        'options': dict({
+          'passive': True,
+          'state': dict({
+            'required': False,
+          }),
+          'validDPTs': list([
+            dict({
+              'main': 1,
+              'sub': None,
+            }),
+          ]),
+          'write': False,
+        }),
+        'required': False,
+        'type': 'knx_group_address',
+      }),
+      dict({
+        'default': None,
+        'name': 'ga_cooling_valve',
+        'optional': True,
+        'options': dict({
+          'passive': True,
+          'state': dict({
+            'required': False,
+          }),
+          'validDPTs': list([
+            dict({
+              'main': 5,
+              'sub': 1,
+            }),
+          ]),
+          'write': False,
+        }),
+        'required': False,
+        'type': 'knx_group_address',
+      }),
+      dict({
+        'default': 0.0,
+        'name': 'cooling_activity_threshold',
+        'optional': True,
+        'required': False,
+        'selector': dict({
+          'number': dict({
+            'max': 99.9,
+            'min': 0.0,
+            'mode': 'slider',
+            'step': 0.1,
+            'unit_of_measurement': '%',
+          }),
+        }),
+        'type': 'ha_selector',
+      }),
+      dict({
         'collapsible': True,
         'name': 'section_operation_mode',
         'required': False,

@@ -76,6 +76,7 @@ from .const import (
 from .dpt import get_supported_dpts
 from .validation import (
     backwards_compatible_xknx_climate_enum_member,
+    climate_activity_threshold,
     dpt_base_type_validator,
     entity_category_validator,
     ga_list_validator,
@@ -93,6 +94,23 @@ from .validation import (
 ##################
 # KNX SUB VALIDATORS
 ##################
+def _climate_activity_validator(config: dict) -> dict:
+    """Require both valve channels when independent feedback is configured."""
+    heating = bool(
+        config.get("heating_active_state_address")
+        or config.get("heating_command_value_state_address")
+    )
+    cooling = bool(
+        config.get("cooling_active_state_address")
+        or config.get("cooling_command_value_state_address")
+    )
+    if heating != cooling:
+        raise probatio.Invalid(
+            "Independent feedback requires both heating and cooling channels"
+        )
+    return config
+
+
 def _number_limit_sub_validator(config: dict) -> dict:
     """Validate min, max, and step values for a number entity."""
     transcoder = DPTNumeric.parse_transcoder(config[CONF_TYPE])
@@ -407,6 +425,13 @@ class ClimateSchema(KNXPlatformSchema):
     CONF_SWING_HORIZONTAL_ADDRESS = "swing_horizontal_address"
     CONF_SWING_HORIZONTAL_STATE_ADDRESS = "swing_horizontal_state_address"
 
+    CONF_HEATING_ACTIVE_STATE_ADDRESS = "heating_active_state_address"
+    CONF_HEATING_COMMAND_VALUE_STATE_ADDRESS = "heating_command_value_state_address"
+    CONF_COOLING_ACTIVE_STATE_ADDRESS = "cooling_active_state_address"
+    CONF_COOLING_COMMAND_VALUE_STATE_ADDRESS = "cooling_command_value_state_address"
+    CONF_HEATING_ACTIVITY_THRESHOLD = "heating_activity_threshold"
+    CONF_COOLING_ACTIVITY_THRESHOLD = "cooling_activity_threshold"
+
     DEFAULT_SETPOINT_SHIFT_MODE = "DPT6010"
     DEFAULT_SETPOINT_SHIFT_MAX = 6
     DEFAULT_SETPOINT_SHIFT_MIN = -6
@@ -451,6 +476,20 @@ class ClimateSchema(KNXPlatformSchema):
                     probatio.All(probatio.Upper, cv.enum(SetpointShiftMode))
                 ),
                 probatio.Optional(CONF_ACTIVE_STATE_ADDRESS): ga_list_validator,
+                probatio.Optional(CONF_HEATING_ACTIVE_STATE_ADDRESS): ga_list_validator,
+                probatio.Optional(
+                    CONF_HEATING_COMMAND_VALUE_STATE_ADDRESS
+                ): ga_list_validator,
+                probatio.Optional(CONF_COOLING_ACTIVE_STATE_ADDRESS): ga_list_validator,
+                probatio.Optional(
+                    CONF_COOLING_COMMAND_VALUE_STATE_ADDRESS
+                ): ga_list_validator,
+                probatio.Optional(
+                    CONF_HEATING_ACTIVITY_THRESHOLD, default=0.0
+                ): climate_activity_threshold,
+                probatio.Optional(
+                    CONF_COOLING_ACTIVITY_THRESHOLD, default=0.0
+                ): climate_activity_threshold,
                 probatio.Optional(CONF_COMMAND_VALUE_STATE_ADDRESS): ga_list_validator,
                 probatio.Optional(CONF_OPERATION_MODE_ADDRESS): ga_list_validator,
                 probatio.Optional(CONF_OPERATION_MODE_STATE_ADDRESS): ga_list_validator,
@@ -513,6 +552,7 @@ class ClimateSchema(KNXPlatformSchema):
                 ): sync_state_no_false_validator,
             }
         ),
+        _climate_activity_validator,
     )
 
 

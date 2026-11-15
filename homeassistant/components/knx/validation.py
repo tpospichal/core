@@ -439,3 +439,16 @@ def validate_sensor_attributes(
                 "options": _options,
             },
         )
+
+
+def climate_activity_threshold(value: Any) -> float:
+    """Validate a valve activity threshold in percent."""
+    if isinstance(value, bool):
+        raise probatio.Invalid("Activity threshold must be a number in [0, 100)")
+    try:
+        threshold = float(value)
+    except (TypeError, ValueError) as err:
+        raise probatio.Invalid("Activity threshold must be a number") from err
+    if not math.isfinite(threshold) or not 0 <= threshold < 100:
+        raise probatio.Invalid("Activity threshold must be finite and in [0, 100)")
+    return threshold

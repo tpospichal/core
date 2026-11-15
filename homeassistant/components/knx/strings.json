@@ -620,6 +620,10 @@
         "climate": {
           "description": "The KNX climate platform is used as an interface to heating actuators, HVAC gateways, etc.",
           "knx": {
+            "cooling_activity_threshold": {
+              "description": "Valve position must be strictly above this percentage to count as active.",
+              "label": "Cooling activity threshold"
+            },
             "default_controller_mode": {
               "description": "Climate mode to be set on initialization.",
               "label": "Default mode"
@@ -647,6 +651,14 @@
               "description": "HVAC controller mode and preset status. Eberle Status octet (KNX AN 097/07 rev 3) non-standardized DPT.",
               "label": "Controller status"
             },
+            "ga_cooling_active": {
+              "description": "Independent valve feedback. Configure a source for both heating and cooling. Binary feedback takes precedence over percentage feedback.",
+              "label": "Cooling active"
+            },
+            "ga_cooling_valve": {
+              "description": "Independent valve feedback. Configure a source for both heating and cooling. Binary feedback takes precedence over percentage feedback.",
+              "label": "Cooling valve position"
+            },
             "ga_fan_speed": {
               "description": "Set the current fan speed.",
               "label": "Fan speed",
@@ -665,6 +677,14 @@
             },
             "ga_heat_cool": {
               "label": "Heating/Cooling"
+            },
+            "ga_heating_active": {
+              "description": "Independent valve feedback. Configure a source for both heating and cooling. Binary feedback takes precedence over percentage feedback.",
+              "label": "Heating active"
+            },
+            "ga_heating_valve": {
+              "description": "Independent valve feedback. Configure a source for both heating and cooling. Binary feedback takes precedence over percentage feedback.",
+              "label": "Heating valve position"
             },
             "ga_humidity_current": {
               "label": "Current humidity"
@@ -694,6 +714,10 @@
             "ga_valve": {
               "description": "Current control value / valve position in percent. `0` sets the climate entity to idle.",
               "label": "Valve position"
+            },
+            "heating_activity_threshold": {
+              "description": "Valve position must be strictly above this percentage to count as active.",
+              "label": "Heating activity threshold"
             },
             "ignore_auto_mode": {
               "description": "Enable when your controller doesn't support `auto` mode. It will be ignored by the integration then.",

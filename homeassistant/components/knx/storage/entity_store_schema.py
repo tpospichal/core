@@ -34,6 +34,7 @@ from ..const import (
 )
 from ..dpt import get_supported_dpts, raw_payload_length
 from ..validation import (
+    climate_activity_threshold,
     entity_category_supported,
     parse_entity_category,
     validate_number_attributes,
@@ -1081,6 +1082,36 @@ class ClimateKnxConfig:
     ga_valve: Annotated[
         GroupAddressConfig | None, ga(write=False, valid_dpt="5.001")
     ] = None
+    ga_heating_active: Annotated[
+        GroupAddressConfig | None, ga(write=False, valid_dpt="1")
+    ] = None
+    ga_heating_valve: Annotated[
+        GroupAddressConfig | None, ga(write=False, valid_dpt="5.001")
+    ] = None
+    heating_activity_threshold: Annotated[
+        float,
+        selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=0, max=99.9, step=0.1, unit_of_measurement="%"
+            )
+        ),
+        climate_activity_threshold,
+    ] = 0.0
+    ga_cooling_active: Annotated[
+        GroupAddressConfig | None, ga(write=False, valid_dpt="1")
+    ] = None
+    ga_cooling_valve: Annotated[
+        GroupAddressConfig | None, ga(write=False, valid_dpt="5.001")
+    ] = None
+    cooling_activity_threshold: Annotated[
+        float,
+        selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=0, max=99.9, step=0.1, unit_of_measurement="%"
+            )
+        ),
+        climate_activity_threshold,
+    ] = 0.0
     section_operation_mode: Annotated[
         None, Key(remove=True), KNXSectionFlat(collapsible=True)
     ] = None
@@ -1158,7 +1189,20 @@ class ClimateKnxConfig:
     sync_state: SyncState = True
 
 
-CLIMATE_KNX_SCHEMA = probatio.DataclassSchema(ClimateKnxConfig)
+def _validate_climate_activity(config: ClimateKnxConfig) -> ClimateKnxConfig:
+    """Require a source for each independently monitored valve."""
+    heating = bool(config.ga_heating_active or config.ga_heating_valve)
+    cooling = bool(config.ga_cooling_active or config.ga_cooling_valve)
+    if heating != cooling:
+        raise probatio.Invalid(
+            "Independent feedback requires both heating and cooling channels"
+        )
+    return config
+
+
+CLIMATE_KNX_SCHEMA = AllSerializeFirst(
+    probatio.DataclassSchema(ClimateKnxConfig), _validate_climate_activity
+)
 
 
 @dataclass(kw_only=True, slots=True)
